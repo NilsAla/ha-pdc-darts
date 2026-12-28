@@ -1,0 +1,53 @@
+[
+ {
+  "document": {
+   "name": "projects/professional-darts-corporation/databases/(default)/documents/tournaments/10873/matches/518616/sets/4/legs/1/turns/4-1-13-1",
+   "fields": {
+    "score": {
+     "integerValue": "18"
+    },
+    "isBust": {
+     "booleanValue": false
+    },
+    "scoringParticipant": {
+     "integerValue": "1"
+    },
+    "turnNumber": {
+     "integerValue": "13"
+    },
+    "globalTurnIndex": {
+     "integerValue": "13"
+    },
+    "activeParticipant": {
+     "integerValue": "0"
+    },
+    "setNumber": {
+     "integerValue": "4"
+    },
+    "opponentScore": {
+     "integerValue": "4"
+    },
+    "isCheckout": {
+     "booleanValue": false
+    },
+    "timestamp": {
+     "timestampValue": "2026-12-28T22:08:05.364Z"
+    },
+    "turnScore": {
+     "integerValue": "18"
+    },
+    "dartsThrown": {
+     "integerValue": "3"
+    },
+    "isComplete": {
+     "booleanValue": true
+    },
+    "legNumber": {
+     "integerValue": "1"
+    }
+   },
+   "createTime": "2026-12-28T22:07:59.222233Z",
+   "updateTime": "2026-12-28T22:08:05.388811Z"
+  }
+ }
+]

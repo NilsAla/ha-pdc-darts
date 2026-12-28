@@ -1,0 +1,117 @@
+[
+ {
+  "document": {
+   "name": "projects/professional-darts-corporation/databases/(default)/documents/tournaments/10873/matches/518616",
+   "fields": {
+    "currentSet": {
+     "integerValue": "4"
+    },
+    "legScore": {
+     "mapValue": {
+      "fields": {
+       "home": {
+        "integerValue": "0"
+       },
+       "away": {
+        "integerValue": "0"
+       }
+      }
+     }
+    },
+    "home": {
+     "stringValue": "Gian Van veen"
+    },
+    "status": {
+     "stringValue": "O"
+    },
+    "away": {
+     "stringValue": "Daryl Gurney"
+    },
+    "currentLeg": {
+     "integerValue": "1"
+    },
+    "stats": {
+     "mapValue": {
+      "fields": {
+       "home": {
+        "mapValue": {
+         "fields": {
+          "average3Darts": {
+           "doubleValue": 97.37
+          },
+          "checkoutPercentage": {
+           "doubleValue": 26.92
+          },
+          "scores140sPlus": {
+           "integerValue": "9"
+          },
+          "scores100sPlus": {
+           "integerValue": "13"
+          },
+          "highestCheckout": {
+           "integerValue": "85"
+          },
+          "checkouts": {
+           "integerValue": "7"
+          },
+          "checkouts100sPlus": {
+           "integerValue": "0"
+          },
+          "scores180s": {
+           "integerValue": "5"
+          }
+         }
+        }
+       },
+       "away": {
+        "mapValue": {
+         "fields": {
+          "checkouts": {
+           "integerValue": "4"
+          },
+          "checkouts100sPlus": {
+           "integerValue": "0"
+          },
+          "average3Darts": {
+           "doubleValue": 94.88
+          },
+          "highestCheckout": {
+           "integerValue": "66"
+          },
+          "scores140sPlus": {
+           "integerValue": "6"
+          },
+          "scores100sPlus": {
+           "integerValue": "23"
+          },
+          "checkoutPercentage": {
+           "doubleValue": 28.57
+          },
+          "scores180s": {
+           "integerValue": "1"
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "setScore": {
+     "mapValue": {
+      "fields": {
+       "away": {
+        "integerValue": "1"
+       },
+       "home": {
+        "integerValue": "2"
+       }
+      }
+     }
+    }
+   },
+   "createTime": "2026-12-28T21:33:34.937110Z",
+   "updateTime": "2026-12-28T22:07:40.874809Z"
+  },
+  "readTime": "2026-12-28T22:07:40.874809Z"
+ }
+]

@@ -1,0 +1,13 @@
+{
+  "domain": "darts_wm",
+  "name": "Darts-WM Live",
+  "codeowners": ["@NilsAla"],
+  "config_flow": true,
+  "documentation": "https://github.com/NilsAla/ha-pdc-darts",
+  "integration_type": "service",
+  "iot_class": "cloud_polling",
+  "issue_tracker": "https://github.com/NilsAla/ha-pdc-darts/issues",
+  "requirements": [],
+  "single_config_entry": true,
+  "version": "0.1.0"
+}

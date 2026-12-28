@@ -1,0 +1,88 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Darts World Championship Live",
+        "description": "Creates sensors for the current World Darts Championship. No credentials needed."
+      }
+    },
+    "error": {
+      "cannot_connect": "The PDC data is currently unreachable."
+    },
+    "abort": {
+      "single_instance_allowed": "Already configured."
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "live": {
+        "name": "Live"
+      }
+    },
+    "sensor": {
+      "spielstand": {
+        "name": "Score"
+      },
+      "am_wurf": {
+        "name": "Throwing"
+      },
+      "letzte_aufnahme": {
+        "name": "Last visit"
+      },
+      "runde": {
+        "name": "Round"
+      },
+      "naechstes_spiel": {
+        "name": "Next match"
+      },
+      "letztes_ergebnis": {
+        "name": "Last result"
+      },
+      "spiele_heute": {
+        "name": "Matches today"
+      },
+      "spieler_1": {
+        "name": "Player 1"
+      },
+      "saetze_1": {
+        "name": "Sets 1"
+      },
+      "legs_1": {
+        "name": "Legs 1"
+      },
+      "rest_1": {
+        "name": "Remaining 1"
+      },
+      "average_1": {
+        "name": "Average 1"
+      },
+      "180er_1": {
+        "name": "180s 1"
+      },
+      "checkout_1": {
+        "name": "Checkout rate 1"
+      },
+      "spieler_2": {
+        "name": "Player 2"
+      },
+      "saetze_2": {
+        "name": "Sets 2"
+      },
+      "legs_2": {
+        "name": "Legs 2"
+      },
+      "rest_2": {
+        "name": "Remaining 2"
+      },
+      "average_2": {
+        "name": "Average 2"
+      },
+      "180er_2": {
+        "name": "180s 2"
+      },
+      "checkout_2": {
+        "name": "Checkout rate 2"
+      }
+    }
+  }
+}

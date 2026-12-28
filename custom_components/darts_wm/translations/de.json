@@ -1,0 +1,88 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Darts-WM Live",
+        "description": "Legt Sensoren für die laufende Darts-WM an. Es sind keine Zugangsdaten nötig."
+      }
+    },
+    "error": {
+      "cannot_connect": "Die PDC-Daten sind gerade nicht erreichbar."
+    },
+    "abort": {
+      "single_instance_allowed": "Bereits eingerichtet."
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "live": {
+        "name": "Live"
+      }
+    },
+    "sensor": {
+      "spielstand": {
+        "name": "Spielstand"
+      },
+      "am_wurf": {
+        "name": "Am Wurf"
+      },
+      "letzte_aufnahme": {
+        "name": "Letzte Aufnahme"
+      },
+      "runde": {
+        "name": "Runde"
+      },
+      "naechstes_spiel": {
+        "name": "Nächstes Spiel"
+      },
+      "letztes_ergebnis": {
+        "name": "Letztes Ergebnis"
+      },
+      "spiele_heute": {
+        "name": "Spiele heute"
+      },
+      "spieler_1": {
+        "name": "Spieler 1"
+      },
+      "saetze_1": {
+        "name": "Sätze 1"
+      },
+      "legs_1": {
+        "name": "Legs 1"
+      },
+      "rest_1": {
+        "name": "Rest 1"
+      },
+      "average_1": {
+        "name": "Average 1"
+      },
+      "180er_1": {
+        "name": "180er 1"
+      },
+      "checkout_1": {
+        "name": "Checkout-Quote 1"
+      },
+      "spieler_2": {
+        "name": "Spieler 2"
+      },
+      "saetze_2": {
+        "name": "Sätze 2"
+      },
+      "legs_2": {
+        "name": "Legs 2"
+      },
+      "rest_2": {
+        "name": "Rest 2"
+      },
+      "average_2": {
+        "name": "Average 2"
+      },
+      "180er_2": {
+        "name": "180er 2"
+      },
+      "checkout_2": {
+        "name": "Checkout-Quote 2"
+      }
+    }
+  }
+}
