@@ -20,6 +20,7 @@ from .const import (
     INTERVAL_WAITING,
     MAX_DELAY,
     MAX_SOFT_FAILURES,
+    MAX_SOFT_OUTAGE,
     PRE_MATCH,
     SCHEDULE_TTL,
     SCHEDULE_TTL_WAITING,
@@ -73,18 +74,24 @@ class DartsCoordinator(DataUpdateCoordinator[DartsData]):
         self._tournament: Tournament | None = None
         self._schedule_loaded: datetime | None = None
         self._failures = 0
+        self._last_success: datetime | None = None
 
     async def _async_update_data(self) -> DartsData:
+        now = dt_util.utcnow()
         try:
-            data = await self._load(dt_util.utcnow())
+            data = await self._load(now)
         except DartsApiError as err:
             self._failures += 1
             # Einzelne Aussetzer überbrücken, damit die Anzeige nicht flackert.
-            if self.data is not None and self._failures < MAX_SOFT_FAILURES:
+            if self.data is not None and (
+                self._failures < MAX_SOFT_FAILURES
+                or (self._last_success and now - self._last_success < MAX_SOFT_OUTAGE)
+            ):
                 _LOGGER.debug("Abruf übersprungen: %s", err)
                 return self.data
             raise UpdateFailed(str(err)) from err
         self._failures = 0
+        self._last_success = now
         return data
 
     async def _load(self, now: datetime) -> DartsData:

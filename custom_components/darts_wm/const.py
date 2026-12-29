@@ -12,7 +12,7 @@ FIRESTORE_URL = (
 WORLD_CHAMPIONSHIP_TYPE = "1"
 
 # Abfrage-Takt: nur während eines Spiels schnell, sonst so selten wie möglich.
-INTERVAL_LIVE = timedelta(seconds=10)
+INTERVAL_LIVE = timedelta(seconds=3)
 INTERVAL_WAITING = timedelta(seconds=30)
 INTERVAL_IDLE = timedelta(minutes=15)
 
@@ -27,4 +27,10 @@ SCHEDULE_TTL = timedelta(minutes=15)
 SCHEDULE_TTL_WAITING = timedelta(minutes=2)
 DISCOVERY_TTL = timedelta(hours=12)
 
+# Kurze Aussetzer überbrücken: erst nach so vielen Fehlern und so langer Zeit melden.
 MAX_SOFT_FAILURES = 3
+MAX_SOFT_OUTAGE = timedelta(seconds=30)
+
+# Verzögerung der Anzeige in Sekunden (TV-Streams hängen den Live-Daten hinterher)
+DEFAULT_DELAY = 25
+MAX_DISPLAY_DELAY = 180

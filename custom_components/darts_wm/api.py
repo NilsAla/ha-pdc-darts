@@ -267,10 +267,9 @@ def parse_live(rows: Any, now: datetime) -> Live | None:
     )
 
 
-def parse_turn(rows: Any) -> dict[str, Any] | None:
-    """Letzte Aufnahme des Legs."""
-    documents = _documents(rows)
-    return decode_fields(documents[0]) if documents else None
+def parse_turns(rows: Any) -> list[dict[str, Any]]:
+    """Letzte Aufnahmen des Legs, neueste zuerst."""
+    return [decode_fields(document) for document in _documents(rows)]
 
 
 class DartsApi:
@@ -339,7 +338,7 @@ class DartsApi:
         )
         if live is None:
             return None
-        turn = parse_turn(
+        turns = parse_turns(
             await self._query(
                 f"{tournament_id}/matches/{live.id}/sets/{live.current_set}"
                 f"/legs/{live.current_leg}",
@@ -351,24 +350,37 @@ class DartsApi:
                             "direction": "DESCENDING",
                         }
                     ],
-                    "limit": 1,
+                    "limit": 2,
                 },
             )
         )
-        return apply_turn(live, turn)
+        return apply_turn(live, turns)
 
 
-def apply_turn(live: Live, turn: dict[str, Any] | None) -> Live:
-    """Restpunkte und Werfer aus der letzten Aufnahme übernehmen."""
+def in_progress(turn: dict[str, Any]) -> bool:
+    """Aufnahme angelegt, aber noch nicht zu Ende geworfen."""
+    return (
+        _int(turn.get("dartsThrown"), 3) < 3
+        and not turn.get("isBust")
+        and not turn.get("isCheckout")
+    )
+
+
+def apply_turn(live: Live, turns: list[dict[str, Any]]) -> Live:
+    """Restpunkte und Werfer aus den letzten Aufnahmen übernehmen, neueste zuerst."""
     remaining = [501, 501]
-    throwing = last_score = None
-    if turn:
+    throwing = None
+    if turns:
+        turn = turns[0]
         scorer = 1 if turn.get("scoringParticipant") == 1 else 0
         remaining[scorer] = _int(turn.get("score"), 501)
         remaining[1 - scorer] = _int(turn.get("opponentScore"), 501)
-        last_score = _opt_int(turn.get("turnScore"))
-        if (active := turn.get("activeParticipant")) in (0, 1):
-            throwing = active + 1
+        # Die Quelle nennt als "active" immer den Gegner, auch solange noch geworfen wird.
+        throwing = (scorer if in_progress(turn) else 1 - scorer) + 1
+    last_score = next(
+        (_opt_int(turn.get("turnScore")) for turn in turns if not in_progress(turn)),
+        None,
+    )
     return replace(
         live,
         side1=replace(live.side1, remaining=remaining[0]),

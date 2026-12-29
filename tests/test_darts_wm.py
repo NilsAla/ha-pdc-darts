@@ -15,7 +15,7 @@ from custom_components.darts_wm.api import (
     apply_turn,
     parse_live,
     parse_tournament,
-    parse_turn,
+    parse_turns,
     pick_tournament,
 )
 from custom_components.darts_wm.const import DOMAIN
@@ -29,7 +29,7 @@ ENTITY = "sensor.darts_wm_"
 def api(load):
     """API mit gespeicherten Daten."""
     tournament = parse_tournament(load("tournament"))
-    live = apply_turn(parse_live(load("live"), NOW), parse_turn(load("turn")))
+    live = apply_turn(parse_live(load("live"), NOW), parse_turns(load("turn")))
     with (
         patch.object(DartsApi, "find_tournament", return_value="10873") as find,
         patch.object(DartsApi, "tournament", return_value=tournament) as plan,
@@ -52,11 +52,11 @@ async def entry(hass, api, freezer):
 
 def test_live_values(load) -> None:
     """Stand, Statistik und Restpunkte."""
-    live = apply_turn(parse_live(load("live"), NOW), parse_turn(load("turn")))
+    live = apply_turn(parse_live(load("live"), NOW), parse_turns(load("turn")))
     assert (live.side1.sets, live.side2.sets) == (2, 1)
     assert (live.side1.average, live.side2.average) == (97.37, 94.88)
     assert live.side1.s180 == 5
-    turn = parse_turn(load("turn"))
+    turn = parse_turns(load("turn"))[0]
     remaining = (live.side1.remaining, live.side2.remaining)
     scorer = turn["scoringParticipant"]
     assert remaining[scorer] == turn["score"]
@@ -65,9 +65,30 @@ def test_live_values(load) -> None:
 
 def test_new_leg_starts_at_501(load) -> None:
     """Ohne Aufnahme stehen beide auf 501."""
-    live = apply_turn(parse_live(load("live"), NOW), None)
+    live = apply_turn(parse_live(load("live"), NOW), [])
     assert (live.side1.remaining, live.side2.remaining) == (501, 501)
     assert live.throwing is None
+
+
+def test_throwing_during_and_after_turn(load) -> None:
+    """Während der Aufnahme wirft der Punktende, danach ist der Gegner dran."""
+    live = parse_live(load("live"), NOW)
+    before = {"scoringParticipant": 0, "score": 61, "opponentScore": 84}
+    before |= {"turnScore": 180, "dartsThrown": 3}
+    started = {"scoringParticipant": 1, "score": 84, "opponentScore": 61}
+    started |= {"turnScore": 0, "dartsThrown": 0}
+
+    result = apply_turn(live, [started, before])
+    assert (result.throwing, result.last_score) == (2, 180)
+    assert (result.side1.remaining, result.side2.remaining) == (61, 84)
+
+    done = started | {"score": 11, "turnScore": 73, "dartsThrown": 3}
+    result = apply_turn(live, [done, before])
+    assert (result.throwing, result.last_score) == (1, 73)
+
+    bust = started | {"dartsThrown": 2, "isBust": True}
+    result = apply_turn(live, [bust, before])
+    assert (result.throwing, result.last_score) == (1, 0)
 
 
 def test_stale_and_empty_live(load) -> None:
@@ -111,7 +132,7 @@ def test_pick_tournament() -> None:
 def test_interval(load) -> None:
     """Schnell im Spiel, sonst sparsam."""
     plan = parse_tournament(load("tournament"))
-    assert next_interval(plan, True, NOW) == timedelta(seconds=10)
+    assert next_interval(plan, True, NOW) == timedelta(seconds=3)
     assert next_interval(plan, False, NOW) == timedelta(seconds=30)
     night = datetime(2026, 12, 29, 8, 0, tzinfo=UTC)
     assert next_interval(plan, False, night) == timedelta(minutes=15)
@@ -148,7 +169,7 @@ async def test_match_end(hass, entry, api, freezer) -> None:
     """Nach dem Matchdart: Live aus, Ergebnis sofort nachgeladen."""
     calls = api["tournament"].call_count
     api["live"].return_value = None
-    freezer.tick(timedelta(seconds=11))
+    freezer.tick(timedelta(seconds=4))
     async_fire_time_changed(hass)
     await hass.async_block_till_done(wait_background_tasks=True)
     assert hass.states.get("binary_sensor.darts_wm_live").state == "off"
@@ -156,17 +177,18 @@ async def test_match_end(hass, entry, api, freezer) -> None:
     assert api["tournament"].call_count == calls + 1
 
 
-async def test_short_outage_is_bridged(hass, entry, api) -> None:
-    """Zwei Fehler überbrücken, beim dritten nicht verfügbar, danach erholt."""
+async def test_short_outage_is_bridged(hass, entry, api, freezer) -> None:
+    """Aussetzer unter 30 s überbrücken, danach nicht verfügbar, später erholt."""
     coordinator = entry.runtime_data
     good = api["live"].return_value
     api["live"].side_effect = DartsApiError("weg")
     states = []
-    for _ in range(3):
+    for _ in range(10):
+        freezer.tick(timedelta(seconds=3))
         await coordinator.async_refresh()
         await hass.async_block_till_done()
         states.append(hass.states.get(f"{ENTITY}spielstand").state)
-    assert states == ["2:1", "2:1", "unavailable"]
+    assert states == ["2:1"] * 9 + ["unavailable"]
     api["live"].side_effect = None
     api["live"].return_value = good
     await coordinator.async_refresh()
@@ -186,6 +208,37 @@ async def test_flow(hass, api) -> None:
     result = await hass.config_entries.flow.async_configure(result["flow_id"], {})
     assert result["type"] == "create_entry"
     await hass.async_block_till_done()
+
+
+DELAY = "number.darts_wm_verzoegerung"
+
+
+async def test_delay_slider(hass, entry, api, freezer) -> None:
+    """Regler startet bei 25 s, ist verstellbar und bleibt bei Störung bedienbar."""
+    assert hass.states.get(DELAY).state == "25"
+    await hass.services.async_call(
+        "number", "set_value", {"entity_id": DELAY, "value": 45}, blocking=True
+    )
+    assert float(hass.states.get(DELAY).state) == 45
+    api["live"].side_effect = DartsApiError("weg")
+    for _ in range(4):
+        freezer.tick(timedelta(seconds=10))
+        await entry.runtime_data.async_refresh()
+    await hass.async_block_till_done()
+    assert hass.states.get(f"{ENTITY}spielstand").state == "unavailable"
+    assert float(hass.states.get(DELAY).state) == 45
+
+
+async def test_delay_is_restored(hass, entry) -> None:
+    """Der eingestellte Wert übersteht das Entladen und Neuladen."""
+    await hass.services.async_call(
+        "number", "set_value", {"entity_id": DELAY, "value": 50}, blocking=True
+    )
+    assert await hass.config_entries.async_unload(entry.entry_id)
+    assert hass.states.get(DELAY).state == "unavailable"
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    assert float(hass.states.get(DELAY).state) == 50
 
 
 async def test_unload(hass, entry) -> None:

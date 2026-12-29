@@ -7,7 +7,7 @@ from homeassistant.core import HomeAssistant
 
 from .coordinator import DartsConfigEntry, DartsCoordinator
 
-PLATFORMS = [Platform.BINARY_SENSOR, Platform.SENSOR]
+PLATFORMS = [Platform.BINARY_SENSOR, Platform.NUMBER, Platform.SENSOR]
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: DartsConfigEntry) -> bool:

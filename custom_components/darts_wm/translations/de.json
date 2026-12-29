@@ -83,6 +83,11 @@
       "checkout_2": {
         "name": "Checkout-Quote 2"
       }
+    },
+    "number": {
+      "verzoegerung": {
+        "name": "Verzögerung Anzeige"
+      }
     }
   }
 }

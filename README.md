@@ -22,12 +22,13 @@ Live-Spielstand der PDC-Darts-Weltmeisterschaft als Sensoren. Kein Konto, kein S
 | `sensor.darts_wm_runde` | Runde |
 | `sensor.darts_wm_naechstes_spiel` | Beginn, Paarung als Attribut |
 | `sensor.darts_wm_letztes_ergebnis`, `spiele_heute` | Ergebnis, Tagesprogramm |
+| `number.darts_wm_verzoegerung` | Schieberegler 0–180 s für Anzeigen, die nicht vor dem TV-Stream sein sollen. Die Sensoren selbst bleiben live, die Automation wartet. |
 
 Die Live-Werte sind `unbekannt`, wenn gerade kein Spiel läuft.
 
 ## Abfrage
 
-Alle 10 s während eines Spiels, alle 30 s rund um den geplanten Beginn, sonst alle 15 min.
+Alle 3 s während eines Spiels, alle 30 s rund um den geplanten Beginn, sonst alle 15 min.
 
 ## Datenquelle
 

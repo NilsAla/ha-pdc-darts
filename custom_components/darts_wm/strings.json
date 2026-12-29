@@ -83,6 +83,11 @@
       "checkout_2": {
         "name": "Checkout rate 2"
       }
+    },
+    "number": {
+      "verzoegerung": {
+        "name": "Display delay"
+      }
     }
   }
 }
